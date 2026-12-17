@@ -1,8 +1,8 @@
 """
-Camera-free tests for the repo's own ctypes wrapper (``picam`` package) on Linux, using the mock libpicam.
+Camera-free tests for the repo's own ctypes wrapper (``picam`` package), using the mock libpicam.
 
-The wrapper hardcodes the library path in ``picam/PiFunctions.py``; to run against the mock without editing the
-wrapper, the snippet below makes ``ctypes.cdll.LoadLibrary`` return the mock for that path.
+The wrapper locates the library through ``picam_compat.find_picam_library``, so the tests simply point
+``PICAM_LIBRARY`` at the mock.
 """
 import pytest
 
@@ -11,27 +11,23 @@ from conftest import ON_LINUX, REPO
 pytestmark = pytest.mark.skipif(
     not (REPO / "picam" / "PiFunctions.py").exists(), reason="picam package not present on this branch")
 
-PATCH_LOADER = """
-import ctypes
-_real = ctypes.cdll.LoadLibrary
-ctypes.cdll.LoadLibrary = lambda path: _real({mock!r})
-"""
+needs_mock = pytest.mark.skipif(not ON_LINUX, reason="needs the Linux mock library")
 
 
-@pytest.mark.skipif(not ON_LINUX, reason="needs the Linux mock library")
+@needs_mock
 def test_error_code_descriptions(run_py, mock_lib):
     """Pure-Python lookup table; importing the module just needs *a* library to be loadable."""
-    res = run_py(PATCH_LOADER.format(mock=str(mock_lib)) + """
+    res = run_py("""
 import picam.PiFunctions as pf
 print(pf.ReturnPicamError(0), pf.ReturnPicamError(4))
-""")
+""", env={"PICAM_LIBRARY": str(mock_lib)})
     assert res.returncode == 0, res.stderr
     assert res.stdout.strip().splitlines()[-1] == "PicamError_None PicamError_UnexpectedError"
 
 
-@pytest.mark.skipif(not ON_LINUX, reason="needs the Linux mock library")
+@needs_mock
 def test_wrapper_basic_calls_against_mock(run_py, mock_lib):
-    res = run_py(PATCH_LOADER.format(mock=str(mock_lib)) + """
+    res = run_py("""
 import picam.PiFunctions as pf
 print(pf.Picam_GetVersion())
 pf.Picam_InitializeLibrary()
@@ -40,29 +36,30 @@ cams, n = pf.Picam_GetAvailableCameraIDs()
 print(n.value)
 pf.Picam_UninitializeLibrary()
 print(bool(pf.Picam_IsLibraryInitialized()))
-""")
+""", env={"PICAM_LIBRARY": str(mock_lib)})
     assert res.returncode == 0, res.stderr
     assert res.stdout.strip().splitlines()[-4:] == ["(5, 99, 0, 0)", "True", "1", "False"]
 
 
-@pytest.mark.skipif(not ON_LINUX, reason="needs the Linux mock library")
+@needs_mock
+def test_wrapper_finds_library_in_folder(run_py, mock_lib):
+    res = run_py("import picam.PiFunctions as pf; print(pf.Picam_GetVersion())",
+                 env={"PICAM_LIBRARY": str(mock_lib.parent)})
+    assert res.returncode == 0, res.stderr
+    assert res.stdout.strip().splitlines()[-1] == "(5, 99, 0, 0)"
+
+
+@needs_mock
 def test_wrapper_reports_library_errors(run_py, mock_lib):
-    res = run_py(PATCH_LOADER.format(mock=str(mock_lib)) + """
+    res = run_py("""
 import picam.PiFunctions as pf
 print(pf.Picam_InitializeLibrary())
-""", env={"MOCK_PICAM_INIT_ERROR": "4"})
+""", env={"PICAM_LIBRARY": str(mock_lib), "MOCK_PICAM_INIT_ERROR": "4"})
     assert res.returncode == 0, res.stderr
     assert res.stdout.strip().splitlines()[-1] == "PicamError_UnexpectedError"
 
 
-@pytest.mark.xfail(reason="Known issue: without the SDK, `import picam` dies with a NameError (PiFunctions.py swallows the "
-                          "load failure, then dereferences the missing library). Should raise a clear ImportError/OSError. "
-                          "Also hardcodes version 5.15.7. See picam_compat.find_picam_library.", strict=False)
-def test_import_without_library_fails_clearly(run_py):
-    res = run_py("""
-import ctypes
-def _fail(path): raise OSError("library missing")
-ctypes.cdll.LoadLibrary = _fail
-import picam.PiFunctions
-""")
-    assert "NameError" not in res.stderr
+def test_import_without_library_fails_clearly(run_py, tmp_path):
+    res = run_py("import picam.PiFunctions", env={"PICAM_LIBRARY": str(tmp_path / "missing")})
+    assert res.returncode != 0
+    assert "PicamLibraryNotFound" in res.stderr and "NameError" not in res.stderr

@@ -9,12 +9,20 @@ from picam.PiTypesMore import *
 ptr = ctypes.pointer
 ref = ctypes.byref
 
-picamDll = '/opt/PrincetonInstruments/picam/runtime/libpicam.so.5.15.7'
-try:
-    picam = ctypes.cdll.LoadLibrary(picamDll)
-    print("Picam Libary loaded")
-except:
-    print("Could not load Princeton Instruments DLL.  Make sure that Picam.dll is in the system path")
+# Locate and load the PICam runtime (Linux: libpicam.so.*, Windows: Picam.dll).
+# Override the search with the PICAM_LIBRARY environment variable (library file or its folder).
+from picam_compat import find_picam_library, PicamLibraryNotFound
+import os, sys
+
+picamDll = find_picam_library()
+if picamDll is None:
+    raise PicamLibraryNotFound(
+        "PICam runtime library not found. Install the PICam SDK from Princeton Instruments "
+        "or set PICAM_LIBRARY to the library file (Linux: libpicam.so.*, Windows: Picam.dll).")
+if sys.platform.startswith("win") and hasattr(os, "add_dll_directory"):
+    os.add_dll_directory(str(picamDll.parent))  # lets Picam.dll find the DLLs next to it
+picam = ctypes.cdll.LoadLibrary(str(picamDll))
+print(f"Picam Library loaded: {picamDll}")
 
 
 def returnError(value, err):
