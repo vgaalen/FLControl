@@ -4,7 +4,7 @@ Writes the IP Address and password to disk (username is adminnc)
 Camera needs to be connected via USB for at least 20s
 """
 
-import sdk.FliSdk_V2 as FliSdk
+import first_light.FliSdk_V2 as FliSdk
 from time import sleep
 
 context = FliSdk.Init()
