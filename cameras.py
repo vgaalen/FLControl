@@ -122,7 +122,7 @@ class DemoCam:
     def setShutter(self, shutter):
         return True
 
-def Start(interface_type: Literal["Demo", "FLI", "QHY", "Allied", "PI"], interface=None, cam=None):
+def Start(interface_type: Literal["Demo", "FLI", "QHY", "Allied", "PI", "PI-pylablib"], interface=None, cam=None):
     if interface_type=="Demo":
         return DemoCam()
     elif interface_type=="FLI":
@@ -135,7 +135,10 @@ def Start(interface_type: Literal["Demo", "FLI", "QHY", "Allied", "PI"], interfa
         from allied import AlliedCam
         return AlliedCam(interface, cam)
     elif interface_type=="PI":
-        from picam import PiCam
+        from picam import PiCam   # direct ctypes interface to the PICam library
         return PiCam()
+    elif interface_type=="PI-pylablib":
+        from picam_pylablib import PiLabCam   # same camera through pylablib
+        return PiLabCam()
     else:
         raise Exception("Invalid input")

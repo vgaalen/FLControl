@@ -468,7 +468,8 @@ if __name__ == '__main__':
     2: First Light Imaging
     3: QHYCCD
     4: Allied Vision
-    5: Princeton Instruments
+    5: Princeton Instruments (ctypes)
+    6: Princeton Instruments (pylablib)
     """))
 
     if res==4:
@@ -488,7 +489,7 @@ if __name__ == '__main__':
                 start_viewer(cam)
     else:
         try:
-            cam = cameras.Start(["Demo","FLI","QHY","Allied","PI"][res-1])
+            cam = cameras.Start(["Demo","FLI","QHY","Allied","PI","PI-pylablib"][res-1])
             start_viewer(cam)
         finally:
             cam.shutdown()

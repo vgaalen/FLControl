@@ -632,12 +632,56 @@ class DemoCam:
     def setShutter(self, shutter):
         return True
 
+class PiViewerCam:
+    """
+    Princeton Instruments camera (ctypes or pylablib version) in the interface Viewer.py expects.
+
+    The Picam classes follow the cameras.py interface; this wrapper adds the few differences:
+    getTint, ShutterMap/HdrMap, [flag, image] frames, and setHdr choosing between shutter and readout mode.
+    Everything else is passed on to the wrapped camera.
+    """
+    def __init__(self, cam):
+        self._cam = cam
+        self.name = cam.name
+        self.ShutterMap = dict(cam.Shutters)
+        self.HdrMap = dict(cam.Modes)
+
+    def __getattr__(self, attr):
+        return getattr(self._cam, attr)
+
+    def getImage(self):
+        return [1, self._cam.getImage()]
+
+    def getTint(self):
+        return self._cam.getExptime()
+
+    def getHdr(self):
+        return self._cam.getMode()
+
+    def setHdr(self, hdr_mode):
+        # Viewer.py sends the shutter selection here as well, so decide by the name
+        if hdr_mode in self.ShutterMap:
+            self._cam.setShutter(hdr_mode)
+        elif hdr_mode in self.HdrMap:
+            self._cam.setMode(hdr_mode)
+        else:
+            print(f"[Warning]: {hdr_mode} is not a valid shutter or readout mode")
+
+    def setGain(self, gain):
+        if gain not in self._cam.Gains:
+            print(f"[Warning]: {gain} is not a valid gain. Options are {list(self._cam.Gains)}")
+            return
+        self._cam.setGain(gain)
+
+
 def Start():
     res = int(input("""Choose the camera type: 
     1: Demo
     2: First Light Imaging
     3: QHYCCD
     4: Allied Vision
+    5: Princeton Instruments (ctypes)
+    6: Princeton Instruments (pylablib)
     """))
     if res == 1:
         return DemoCam()
@@ -647,5 +691,11 @@ def Start():
         return QhyCam()
     elif res == 4:
         return AlliedCam()
+    elif res == 5:
+        from picam import PiCam
+        return PiViewerCam(PiCam())
+    elif res == 6:
+        from picam_pylablib import PiLabCam
+        return PiViewerCam(PiLabCam())
     else:
         raise Exception("Invalid input")
