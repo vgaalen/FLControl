@@ -1,0 +1,44 @@
+# Coverage for the CamControl tests:   python -m pytest --cov --cov-report=term-missing
+# Vendor SDK wrappers, vendor examples and scratch scripts are left out: they are not our code and need the hardware.
+[run]
+source = .
+branch = True
+# the Picam tests run their snippets in fresh interpreters; this measures those too (needs coverage >= 7.10)
+patch = subprocess
+omit =
+    tests/*
+    .venv/*
+    pyvenv/*
+    */site-packages/*
+    first_light/Fli*.py
+    first_light/CblueOne_enum.py
+    first_light/ImageProcessing.py
+    first_light/LibLoader.py
+    first_light/QLabelVideo.py
+    first_light/standalone/*
+    qhy/Python_Basic_*.py
+    allied/print_features.py
+    old/*
+    picam/Automate.py
+    picam/main.py
+
+[report]
+omit =
+    tests/*
+    .venv/*
+    pyvenv/*
+    */site-packages/*
+    first_light/Fli*.py
+    first_light/CblueOne_enum.py
+    first_light/ImageProcessing.py
+    first_light/LibLoader.py
+    first_light/QLabelVideo.py
+    first_light/standalone/*
+    qhy/Python_Basic_*.py
+    allied/print_features.py
+    old/*
+    picam/Automate.py
+    picam/main.py
+exclude_lines =
+    pragma: no cover
+    if __name__ == .__main__.:

@@ -50,7 +50,9 @@ def gaussian(img: np.ndarray, nulling_limit=0.75, img_radius=100):
     #if img.size>10000:
     if img_radius is not None and img_radius > 0:
         cropped=True
-        img = img[peak[0]-img_radius:peak[0]+img_radius, peak[1]-img_radius:peak[1]+img_radius]
+        # window around the peak, clipped to the image (a negative start would wrap around)
+        y0, x0 = max(peak[0]-img_radius, 0), max(peak[1]-img_radius, 0)
+        img = img[y0:peak[0]+img_radius, x0:peak[1]+img_radius]
     else:
         cropped=False
 
@@ -82,7 +84,7 @@ def gaussian(img: np.ndarray, nulling_limit=0.75, img_radius=100):
 
     print(f"resul: {out.x_mean}, {out.y_mean}, {out.amplitude}, {out.x_stddev}, {out.y_stddev}")
     if cropped:
-        return out.y_mean.value+peak[0]-img_radius, out.x_mean.value+peak[1]-img_radius
+        return out.y_mean.value+y0, out.x_mean.value+x0
     else:
         return out.y_mean.value, out.x_mean.value
     
@@ -122,6 +124,7 @@ def com(img, img_radius=None):
     from scipy.ndimage import center_of_mass
     if img_radius is not None:
         ymax, xmax = np.unravel_index(np.argmax(img.flatten()), img.shape)
-        ypos, xpos = center_of_mass(img[ymax-img_radius:ymax+img_radius,xmax-img_radius:xmax+img_radius])
-        return ypos+ymax-img_radius, xpos+xmax-img_radius
+        y0, x0 = max(ymax-img_radius, 0), max(xmax-img_radius, 0)     # clip: a negative start would wrap around
+        ypos, xpos = center_of_mass(img[y0:ymax+img_radius, x0:xmax+img_radius])
+        return ypos+y0, xpos+x0
     return center_of_mass(img)

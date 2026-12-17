@@ -227,7 +227,6 @@ class QhyCam:
         ret = self.interface.GetQHYCCDSingleFrame(self.camhandle, byref(w), byref(h), byref(b), byref(c), imgdata)
         print("GetQHYCCDSingleFrame() ret =", ret, "w =", w.value, "h =", h.value, "b =", b.value, "c =", c.value,
             "data size =", int(w.value * h.value * b.value * c.value / 8))
-        print("data =", imgdata[100000])
 
         return np.frombuffer(imgdata, dtype=np.uint16).reshape(-1,self.height,self.width)[0]
 
@@ -293,7 +292,7 @@ class QhyCam:
         if roi=="0":
             self.roi = False
             self.height, self.width = self.chipH, self.chipW
-            self.interface.SetQHYCCDResolution(self.camhandle,0,0,self.chipH,self.chipW)
+            self.interface.SetQHYCCDResolution(self.camhandle,0,0,self.chipW,self.chipH)
         else:
             params = roi.split(',')
             if len(params)==4:

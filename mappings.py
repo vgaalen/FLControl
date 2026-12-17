@@ -1,3 +1,4 @@
+import ctypes
 import numpy as np
 from time import sleep
 
@@ -6,7 +7,7 @@ def interface(func):
         try:
             for i in range(5):
                 res = func(*args, **kwargs)
-                if res is True or (type(res) in [list, tuple] and res[0] is True):
+                if res is True or isinstance(res, np.ndarray) or (type(res) in [list, tuple] and res[0] is True):
                     break
             return res
         except:
@@ -15,8 +16,8 @@ def interface(func):
     return wrapper
 
 def start_fli_cam():
+    global FliSdk                     # the camera classes below use it as a module global
     import first_light.FliSdk_V2 as FliSdk
-    import ctypes
     context = FliSdk.Init()
     # call before DetectCameras or it fails for some reason ...
     grabbers_list = FliSdk.DetectGrabbers(context)
@@ -52,9 +53,18 @@ def start_fli_cam():
         raise NotImplementedError("")
 
 class FliCamera:
+    # Viewer.py asks for these names; they are the same tables as Shutters / Modes
+    @property
+    def ShutterMap(self):
+        return self.Shutters
+
+    @property
+    def HdrMap(self):
+        return self.Modes
+
     def __init__(self, context, name="UNKNOWN"):
+        global FliSdk
         import first_light.FliSdk_V2 as FliSdk
-        import ctypes
         self.name = name
         self.context = context
         self._update_dims()
@@ -183,7 +193,7 @@ class Cblue(FliCamera):
     @interface
     def setShutter(self, shutter):
         if shutter in self.ShutterMap:
-            res = FliSdk.FliCblueSfnc.GetSensorShutterMode(self.context, self.ShutterMap[shutter])
+            res = FliSdk.FliCblueSfnc.SetSensorShutterMode(self.context, self.ShutterMap[shutter])
         else:
             raise NotImplementedError("")
         return True
@@ -191,7 +201,7 @@ class Cblue(FliCamera):
     @interface
     def getShutter(self):
         res, val = FliSdk.FliCblueSfnc.GetSensorShutterMode(self.context)
-        for key, ind in self.ShutterMap:
+        for key, ind in self.ShutterMap.items():
             if ind==val:
                 return True, key
         return False
@@ -207,13 +217,19 @@ class Cblue(FliCamera):
     @interface
     def getHdr(self):
         res, val = FliSdk.FliCblueSfnc.GetPixelFormat(self.context)
-        for key, ind in self.ShutterMap:
+        for key, ind in self.HdrMap.items():
             if ind==val:
                 return key
         return False
 
 
 class Cred(FliCamera):
+    def getHdr(self):
+        return True, 'N/A'
+
+    def setHdr(self, mode):
+        return True
+
     def __init__(self, context, interface, name):
         super().__init__(context, name=name)
         self.interface = interface
@@ -386,7 +402,7 @@ class DaoCam:
 
 class dao_func:
     def __init__(self, shm):
-        self.shm
+        self.shm = shm
     
     def get(self):
         return self.shm.get_data(check=True)
@@ -395,6 +411,15 @@ class dao_func:
         return self.shm.set_data(data)
 
 class QhyCam:
+    # Viewer.py asks for these names; they are the same tables as Shutters / Modes
+    @property
+    def ShutterMap(self):
+        return self.Shutters
+
+    @property
+    def HdrMap(self):
+        return self.Modes
+
     def __init__(self):
         from qhyccd import qhyccd
         self.cam = qhyccd.qhyccd()
@@ -473,6 +498,15 @@ class QhyCam:
         return False
 
 class AlliedCam:
+    # Viewer.py asks for these names; they are the same tables as Shutters / Modes
+    @property
+    def ShutterMap(self):
+        return self.Shutters
+
+    @property
+    def HdrMap(self):
+        return self.Modes
+
     def __init__(self):
         import vmbpy
         vmb = vmbpy.VmbSystem.get_instance()
@@ -534,6 +568,15 @@ class AlliedCam:
         pass
 
 class CamTemplate:
+    # Viewer.py asks for these names; they are the same tables as Shutters / Modes
+    @property
+    def ShutterMap(self):
+        return self.Shutters
+
+    @property
+    def HdrMap(self):
+        return self.Modes
+
     # For reference when adding new cameras
     def __init__(self):
         self.Shutters = {'N/A': 0}
@@ -575,6 +618,15 @@ class CamTemplate:
         pass
 
 class DemoCam:
+    # Viewer.py asks for these names; they are the same tables as Shutters / Modes
+    @property
+    def ShutterMap(self):
+        return self.Shutters
+
+    @property
+    def HdrMap(self):
+        return self.Modes
+
     def __init__(self):
         self.Shutters = {'N/A': 0}
         self.Modes = {'N/A': 0}

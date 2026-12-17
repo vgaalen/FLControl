@@ -107,7 +107,7 @@ class PiCam:
         return self.latest_frame
 
     def getImages(self, N):
-        frames = np.zeros((N, self.height, self.width), dtype=np.uint8)
+        frames = np.zeros((N, self.height, self.width), dtype=np.uint16)
         for i in range(N):
             frames[i] = self.getImage()
         return frames

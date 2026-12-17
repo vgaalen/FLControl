@@ -78,6 +78,7 @@ class WidgetGallery(QDialog):
         self.pos_x = None
         self.pos_y = None
         self.fitting_algorithm = None
+        self.img_radius = getattr(self.cam, "img_radius", None)   # crop around the peak when fitting
         self.filtering_state = True
         self.program_loop = None
         self.roi_status = None

@@ -1,6 +1,7 @@
 import first_light.FliSdk_V2 as FliSdk
 import ctypes
 import numpy as np
+from time import sleep
 
 def start_fli_cam():
     
@@ -80,9 +81,9 @@ class FliCamera:
 
         state = FliSdk.CroppingData()
         state['col1'] = x0
-        state['col2'] = x0 + width
+        state['col2'] = x0 + width - 1      # the SDK's window limits are inclusive (see getRoi)
         state['row1'] = y0
-        state['row2'] = y0 + height
+        state['row2'] = y0 + height - 1
         res = FliSdk.SetCroppingState(self.context, status, state)
         self._update_dims()
         print(res)
@@ -164,32 +165,36 @@ class Cblue(FliCamera):
         return True
 
     def setShutter(self, shutter):
-        if shutter in self.ShutterMap:
-            res = FliSdk.FliCblueSfnc.GetSensorShutterMode(self.context, self.ShutterMap[shutter])
+        if shutter in self.Shutters:
+            FliSdk.FliCblueSfnc.SetSensorShutterMode(self.context, self.Shutters[shutter])
         else:
             raise NotImplementedError("")
         return True
 
     def getShutter(self):
         res, val = FliSdk.FliCblueSfnc.GetSensorShutterMode(self.context)
-        for key, ind in self.ShutterMap:
+        for key, ind in self.Shutters.items():
             if ind == val:
                 return True, key
         return False
 
     def setHdr(self, mode):
-        if mode in self.HdrMap:
-            res = FliSdk.FliCblueSfnc.SetPixelFormat(self.context, self.HdrMap[mode])
+        if mode in self.Modes:
+            FliSdk.FliCblueSfnc.SetPixelFormat(self.context, self.Modes[mode])
         else:
             raise NotImplementedError("")
         return True
 
     def getHdr(self):
         res, val = FliSdk.FliCblueSfnc.GetPixelFormat(self.context)
-        for key, ind in self.ShutterMap:
+        for key, ind in self.Modes.items():
             if ind == val:
                 return key
         return False
+
+    # cameras.py interface: readout mode == pixel format
+    def getMode(self):
+        return self.getHdr()
 
 
 class Cred(FliCamera):
@@ -245,8 +250,16 @@ class Cred(FliCamera):
         return [False]
         # raise NotImplementedError("")
 
-    def setShutter(self):
-        raise NotImplementedError("")
+    def setShutter(self, shutter=None):
+        print("[Warning] Changing the shutter mode is not supported")
+        return False
+
+    def getMode(self):
+        return "N/A"
+
+    def setMode(self, mode):
+        print("[Warning] Changing the readout mode is not supported")
+        return False
 
 
 class Cred2(Cred):
@@ -256,6 +269,13 @@ class Cred2(Cred):
 
     def getRaw(self):
         return FliSdk.FliCredTwo.GetRawImagesState(self.context)
+
+    # cameras.py interface: the readout modes are the HDR / IMRO settings
+    def getMode(self):
+        return self.getHdr()
+
+    def setMode(self, mode):
+        return self.setHdr(mode)
 
     def getHdr(self):
         IMRO = FliSdk.FliCredTwo.GetNbReadWoReset(self.context)

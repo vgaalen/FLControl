@@ -32,6 +32,8 @@ class CamTemplate:
         pass
     def getHdr(self):
         pass
+    def getMode(self):
+        pass
     def setFps(self, fps):
         pass
     def setExptime(self, exptime):
@@ -44,11 +46,14 @@ class CamTemplate:
         pass
     def setHdr(self, hdr_mode):
         pass
+    def setMode(self, mode):
+        pass
     def setShutter(self, shutter):
         pass
 
 class DemoCam:
     def __init__(self):
+        self.name = "Demo"
         self.Shutters = {'N/A': 0}
         self.Modes = {'N/A': 0}
         self.width, self.height = 100, 100
@@ -100,6 +105,9 @@ class DemoCam:
     def getHdr(self):
         return "DEMO"
 
+    def getMode(self):
+        return "DEMO"
+
     def setFps(self, fps):
         print(f"Setting fps to {float(fps)}")
         return True
@@ -117,6 +125,9 @@ class DemoCam:
         return True
 
     def setHdr(self, hdr_mode):
+        return True
+
+    def setMode(self, mode):
         return True
 
     def setShutter(self, shutter):

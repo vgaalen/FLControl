@@ -18,7 +18,6 @@ class ContinuousCapture:
     def __init__(self, capture_function, function_arguments):
         self.capture = capture_function
         self.running = False
-        self.loop = None
         self.fun_args = function_arguments
         print("ContinuousCapture Initialized")
 
@@ -45,13 +44,12 @@ class ContinuousCapture:
 class ProgrammedCapture:
     def __init__(self, cam, file="runplan.csv", progress_func=None, exit_status_func=None):
         self.cam = cam
-        self.file
+        self.file = file
         self.progress_func = progress_func
         self.exit_status_func = exit_status_func
         self.itt = 0
         self.status = None
         self.running = False
-        self.loop = None
 
         self.out_dir = f"data/{datetime.now():%Y%m%d}"
         Path(self.out_dir).mkdir(parents=True, exist_ok=True)
@@ -62,8 +60,8 @@ class ProgrammedCapture:
 
     def start_thread(self):
         self.running = True
-        self.loop = threading.Thread(target=self.loop)  # , args = (interval))
-        self.loop.start()
+        self.thread = threading.Thread(target=self.loop)  # , args = (interval))
+        self.thread.start()
 
     def stop_thread(self):
         self.running = False
@@ -81,6 +79,7 @@ class ProgrammedCapture:
         self.progress_func(itt=self.itt, range=self.n)
         entry = self.program.loc[self.itt]
         if entry.status:
+            self.itt += 1            # already captured: move on to the next line
             return True
         else:
             print(entry)
@@ -97,24 +96,24 @@ class ProgrammedCapture:
             if entry.type == "bias":
                 if self.status != "covered":
                     input("Bias Frame: Place the cover on the camara and press Enter.")
-                    status = "covered"
+                    self.status = "covered"
                 self.cam.bias()
             elif entry.type == "dark":
                 if self.status != "covered":
                     input("Dark Frame: Place the cover on the camara and press Enter.")
-                    status = "covered"
+                    self.status = "covered"
             elif entry.type == "flat":
                 if self.status != entry.level:
-                    input("Illuminate to level: ", entry.level)
-                    status = entry.level
+                    input(f"Illuminate to level: {entry.level}")
+                    self.status = entry.level
             else:
                 raise NotImplementedError("")
 
             print(f"Starting Capture - {datetime.now()}")
-            capture(self.cam, entry.num_frames, file=f"{self.out_dir}/{entry.name}.fits")
+            capture(self.cam, entry.num_frames, file=f"{self.out_dir}/{entry['name']}.fits")
 
-            self.plan.loc[self.itt, 'status'] = True
-            self.plan.to_csv(self.file)
+            self.program.loc[self.itt, 'status'] = True
+            self.program.to_csv(self.file, index=False)
             self.itt += 1
 
 
