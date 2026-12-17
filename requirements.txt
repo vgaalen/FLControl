@@ -1,0 +1,9 @@
+pyqt6
+matplotlib
+numpy
+pandas
+astropy
+scipy
+vmbpy
+pyqtgraph
+opencv-python

@@ -1,6 +1,16 @@
 __pycache__
+pyvenv
+.venv
+.idea
 
+results/
 data/
-runplan.txt
+config
 
 desktop.ini
+
+*.pkl
+*.csv
+*.fits
+*.txt
+runplan.txt
