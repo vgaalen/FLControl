@@ -138,7 +138,7 @@ def Start(interface_type: Literal["Demo", "FLI", "QHY", "Allied", "PI", "PI-pyla
         from picam import PiCam   # direct ctypes interface to the PICam library
         return PiCam()
     elif interface_type=="PI-pylablib":
-        from picam_pylablib import PiLabCam   # same camera through pylablib
+        from picam.pylablib_cam import PiLabCam   # same camera through pylablib
         return PiLabCam()
     else:
         raise Exception("Invalid input")

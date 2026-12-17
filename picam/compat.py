@@ -15,7 +15,7 @@ pylablib's loader so that the request for ``picam.dll`` is redirected to the rea
 
 Usage
 -----
-    from picam_compat import import_picam
+    from picam.compat import import_picam
     PrincetonInstruments = import_picam()       # configures pylablib, then imports the device package
     print(PrincetonInstruments.list_cameras())
 

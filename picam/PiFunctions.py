@@ -11,7 +11,7 @@ ref = ctypes.byref
 
 # Locate and load the PICam runtime (Linux: libpicam.so.*, Windows: Picam.dll).
 # Override the search with the PICAM_LIBRARY environment variable (library file or its folder).
-from picam_compat import find_picam_library, PicamLibraryNotFound
+from picam.compat import find_picam_library, PicamLibraryNotFound
 import os, sys
 
 picamDll = find_picam_library()

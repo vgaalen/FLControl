@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(REPO))                              # so `import picam_compat` works in-process
+sys.path.insert(0, str(REPO))                              # so `import picam.compat` works in-process
 sys.path.insert(0, str(Path(__file__).parent / "mock_picam"))
 
 ON_LINUX = sys.platform.startswith("linux")

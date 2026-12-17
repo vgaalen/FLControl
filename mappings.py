@@ -695,7 +695,7 @@ def Start():
         from picam import PiCam
         return PiViewerCam(PiCam())
     elif res == 6:
-        from picam_pylablib import PiLabCam
+        from picam.pylablib_cam import PiLabCam
         return PiViewerCam(PiLabCam())
     else:
         raise Exception("Invalid input")

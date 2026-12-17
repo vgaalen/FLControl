@@ -8,7 +8,7 @@ No camera and no Princeton Instruments SDK are needed.
 | File | What it covers | Needs |
 |------|----------------|-------|
 | `test_picam_compat.py` | Finding the PICam library (`PICAM_LIBRARY`, `/opt/PrincetonInstruments/...`, Windows folders, version ordering, symlinks) | nothing |
-| `test_pylablib_mock.py` | pylablib's Picam backend running on Linux via `picam_compat`, against a mock `libpicam` | Linux, `pylablib`, a C compiler |
+| `test_pylablib_mock.py` | pylablib's Picam backend running on Linux via `picam.compat`, against a mock `libpicam` | Linux, `pylablib`, a C compiler |
 | `test_picam_wrapper.py` | The repo's own ctypes wrapper (`picam/`) against the same mock | Linux, `pylablib`, a C compiler |
 
 Tests that need the mock library are skipped automatically when a compiler or pylablib is missing.

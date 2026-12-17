@@ -1,5 +1,5 @@
 """
-pylablib's Picam backend driven on Linux through picam_compat, against a mock libpicam (tests/mock_picam).
+pylablib's Picam backend driven on Linux through picam.compat, against a mock libpicam (tests/mock_picam).
 
 What this proves: the library is located and loaded, pylablib's calls reach it (calling convention, struct layout,
 string and memory handling), library errors surface as PicamLibError, and the loader patch is well behaved.
@@ -18,7 +18,7 @@ pytestmark = pytest.mark.skipif(not ON_LINUX, reason="Linux-only integration tes
 
 LIST_CAMERAS = """
 import json
-from picam_compat import import_picam
+from picam.compat import import_picam
 PI = import_picam()
 print(json.dumps([list(c) for c in PI.list_cameras()]))
 """
@@ -69,7 +69,7 @@ def test_library_error_becomes_picam_lib_error(run_py, mock_lib):
 def test_other_libraries_still_load_with_patched_loader(run_py, mock_lib):
     """The loader wrapper must only redirect picam.dll and leave every other device library alone."""
     res = run_py(f"""
-import picam_compat
+from picam import compat as picam_compat
 picam_compat.configure_pylablib({str(mock_lib)!r})
 from pylablib.devices.utils import load_lib
 libc = load_lib.load_lib("libc.so.6", locations=("global",))
@@ -81,7 +81,7 @@ print(libc.strlen(b"abcd"))
 
 def test_reset_restores_pylablib_loader(run_py, mock_lib):
     res = run_py(f"""
-import picam_compat
+from picam import compat as picam_compat
 from pylablib.devices.utils import load_lib
 original = load_lib.load_lib
 picam_compat.configure_pylablib({str(mock_lib)!r})
@@ -97,7 +97,7 @@ print("ok")
 
 
 def test_missing_library_error_is_clear(run_py):
-    res = run_py("from picam_compat import import_picam; import_picam()",
+    res = run_py("from picam.compat import import_picam; import_picam()",
                  env={"PICAM_LIBRARY": "/nonexistent/libpicam.so"})
     assert res.returncode != 0
     assert "PicamLibraryNotFound" in res.stderr and "PICAM_LIBRARY" in res.stderr

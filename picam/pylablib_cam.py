@@ -2,7 +2,7 @@
 Princeton Instruments camera through pylablib, with the same interface as the ctypes ``picam.PiCam``.
 
 This is the second of the two Picam options: ``picam.PiCam`` talks to the PICam library directly through ctypes,
-``PiLabCam`` uses pylablib's wrapper of it (see ``picam_compat`` for how pylablib is made to work on Linux).
+``PiLabCam`` uses pylablib's wrapper of it (see ``picam.compat`` for how pylablib is made to work on Linux).
 Both follow the camera interface of ``cameras.py`` so the viewers can use either one.
 
 Units follow the ctypes version: exposure time in milliseconds, temperature in degrees Celsius.
@@ -58,7 +58,7 @@ class PiLabCam:
 
     @staticmethod
     def _open(serial_number):
-        from picam_compat import import_picam
+        from picam.compat import import_picam
         PI = import_picam()
         cams = PI.list_cameras()
         if not cams:

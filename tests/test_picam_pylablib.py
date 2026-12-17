@@ -1,5 +1,5 @@
 """
-Camera-free tests for the pylablib Picam camera (``picam_pylablib.PiLabCam``) and for offering both Picam
+Camera-free tests for the pylablib Picam camera (``picam.pylablib_cam.PiLabCam``) and for offering both Picam
 interfaces (ctypes and pylablib) as separate camera types in the two launchers.
 
 ``FakeCam`` stands in for pylablib's ``PicamCamera``; it implements the methods PiLabCam uses and records every call.
@@ -14,8 +14,8 @@ import pytest
 
 import cameras
 import mappings
-import picam_pylablib
-from picam_pylablib import PiLabCam
+from picam import pylablib_cam as picam_pylablib
+from picam.pylablib_cam import PiLabCam
 
 Info = collections.namedtuple("Info", "name serial_number model interface")
 Attr = collections.namedtuple("Attr", "values")
@@ -258,7 +258,7 @@ def test_shutdown_closes_the_camera_once(fake):
 
 @pytest.mark.skipif(not sys.platform.startswith("linux"), reason="needs the Linux mock library")
 def test_no_camera_gives_a_clear_error(run_py, mock_lib):
-    res = run_py("from picam_pylablib import PiLabCam; PiLabCam()",
+    res = run_py("from picam.pylablib_cam import PiLabCam; PiLabCam()",
                  env={"PICAM_LIBRARY": str(mock_lib), "MOCK_PICAM_NUM_CAMERAS": "0"})
     assert res.returncode != 0
     assert "ConnectionError" in res.stderr and "No Princeton Instruments camera" in res.stderr
@@ -296,9 +296,9 @@ class LabStub(Stub):
 def stubs(monkeypatch):
     Stub.created.clear()
     monkeypatch.setattr(picam_pylablib, "PiLabCam", LabStub)
-    fake_picam = types.ModuleType("picam")        # the real package needs the SDK at import time
-    fake_picam.PiCam = CtypesStub
-    monkeypatch.setitem(sys.modules, "picam", fake_picam)
+    fake_ctypes_cam = types.ModuleType("picam.ctypes_cam")   # the real one needs the SDK at import time
+    fake_ctypes_cam.PiCam = CtypesStub
+    monkeypatch.setitem(sys.modules, "picam.ctypes_cam", fake_ctypes_cam)
 
 
 def test_cameras_start_offers_both_picam_types(stubs):

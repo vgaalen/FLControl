@@ -1,7 +1,7 @@
 """
 Camera-free tests for the repo's own ctypes wrapper (``picam`` package), using the mock libpicam.
 
-The wrapper locates the library through ``picam_compat.find_picam_library``, so the tests simply point
+The wrapper locates the library through ``picam.compat.find_picam_library``, so the tests simply point
 ``PICAM_LIBRARY`` at the mock.
 """
 import pytest
@@ -63,3 +63,29 @@ def test_import_without_library_fails_clearly(run_py, tmp_path):
     res = run_py("import picam.PiFunctions", env={"PICAM_LIBRARY": str(tmp_path / "missing")})
     assert res.returncode != 0
     assert "PicamLibraryNotFound" in res.stderr and "NameError" not in res.stderr
+
+
+def test_importing_the_package_does_not_need_the_sdk(run_py, tmp_path):
+    """The pylablib camera lives in the same package, so `import picam` must work without the PICam library."""
+    res = run_py("import picam; from picam import pylablib_cam, compat; print('ok')",
+                 env={"PICAM_LIBRARY": str(tmp_path / "missing")})
+    assert res.returncode == 0, res.stderr
+    assert res.stdout.strip() == "ok"
+
+
+def test_picam_class_is_loaded_on_first_use_without_sdk(run_py, tmp_path):
+    res = run_py("from picam import PiCam", env={"PICAM_LIBRARY": str(tmp_path / "missing")})
+    assert res.returncode != 0 and "PicamLibraryNotFound" in res.stderr
+
+
+@needs_mock
+def test_picam_class_is_available_from_the_package(run_py, mock_lib):
+    res = run_py("from picam import PiCam; import picam.ctypes_cam as m; print(PiCam is m.PiCam, PiCam.__name__)",
+                 env={"PICAM_LIBRARY": str(mock_lib)})
+    assert res.returncode == 0, res.stderr
+    assert res.stdout.strip().splitlines()[-1] == "True PiCam"
+
+
+def test_unknown_attribute_is_an_attribute_error(run_py):
+    res = run_py("import picam; picam.Nope")
+    assert "AttributeError" in res.stderr

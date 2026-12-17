@@ -1,8 +1,8 @@
-"""Unit tests for picam_compat's library search. Pure Python: no camera, no PICam SDK, no pylablib needed."""
+"""Unit tests for picam.compat's library search. Pure Python: no camera, no PICam SDK, no pylablib needed."""
 import pytest
 
-import picam_compat as pc
-from picam_compat import PicamLibraryNotFound, find_picam_library
+from picam import compat as pc
+from picam.compat import PicamLibraryNotFound, find_picam_library
 
 
 def touch(path):
